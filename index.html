@@ -111,6 +111,7 @@ td.bad{color:var(--bad);font-weight:700}
 .cmsg{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--bg)}.cmsg.bad{background:var(--accbg);color:var(--ink);border:1px solid var(--acc)}
 .cmeta{color:var(--mute);font-size:14px}.edl{list-style:none;padding:0;margin:6px 0}.edl li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .cchk{display:flex;align-items:center;gap:8px;margin:12px 0}
+.optchk{display:inline-flex;align-items:center;gap:7px;margin:0 0 8px 10px;min-height:40px;font-size:14.5px;color:#6a3fb8;font-weight:600;vertical-align:top}.optchk input{width:18px;height:18px;accent-color:#7b4fc9}
 </style>
 <div id="app"></div>
 <script type="application/json" id="plot-data">null</script>
@@ -136,7 +137,7 @@ bar:'<rect x="-1.65" y="-.24" width="3.3" height=".48" rx=".06"/><path d="M-1.24
 blind:'<rect x="-.82" y="-.45" width="1.64" height=".9" rx=".08"/><circle cx="-.4" r=".3" class="thin"/><circle cx=".4" r=".3" class="thin"/>',
 strobe:'<rect x="-.75" y="-.35" width="1.5" height=".7" rx=".08"/><path d="M-.5 0L-.25-.18L0 .18L.25-.18L.5 0" class="thin"/>',
 haze:'<rect x="-.6" y="-.8" width="1.2" height="1.6" rx=".22"/><path d="M-.25.3Q0-.1.25.3M-.25-.15Q0-.55.25-.15" class="thin"/>'};
-const SVGCSS=".sym>*{fill:#fff;stroke:#111;stroke-width:.07}.sym .thin{fill:none;stroke-width:.045}.sym .dot{fill:#111}.sel .sym>*{stroke:#c8371e;stroke-width:.12}.sel .sym .thin{stroke-width:.06}.sel .sym .dot{fill:#c8371e}.halo{fill:none;stroke:none}.bad .halo{stroke:#d11;stroke-width:.13;stroke-dasharray:.25 .15}.hit{fill:transparent;stroke:none}.bub{fill:#fff;stroke:#111;stroke-width:.05}.sel .bub{stroke:#c8371e;stroke-width:.09}.t{font-family:'Roboto Condensed','Arial Narrow',Arial,sans-serif;fill:#111}.mute{fill:#55504a}.un{paint-order:stroke;stroke:#fff;stroke-width:.09}.pl{stroke:#111;stroke-width:.16;stroke-linecap:butt;fill:none}.tr{fill:#fff;stroke:#111;stroke-width:.06}.trl{fill:none;stroke:#111;stroke-width:.035}.phit{stroke:transparent;stroke-width:1.3;fill:none}.pipe.sel .pl,.pipe.sel .tr,.pipe.sel .trl{stroke:#c8371e}.pipe.sel .t{fill:#c8371e}.set rect{fill:none;stroke:#55504a;stroke-width:.05;stroke-dasharray:.35 .18}.set.sel rect{stroke:#c8371e;stroke-width:.1}.stg{fill:#fff;stroke:#111;stroke-width:.14}.house{fill:none;stroke:#8a847a;stroke-width:.06;stroke-dasharray:.7 .35}.cl{stroke:#55504a;stroke-width:.05;stroke-dasharray:1 .25 .2 .25;fill:none}.dim{stroke:#111;stroke-width:.035;fill:none}.mq{fill:rgba(200,55,30,.08);stroke:#c8371e;stroke-width:.06}.bd{fill:none;stroke:#111}.rack rect{fill:#fff;stroke:#111;stroke-width:.08;stroke-dasharray:none}.rack.sel rect{stroke:#c8371e;stroke-width:.12}";
+const SVGCSS=".sym>*{fill:#fff;stroke:#111;stroke-width:.07}.photo-opt .sym>*{stroke:#7b4fc9}.photo-opt .sym .dot{fill:#7b4fc9}.sym .thin{fill:none;stroke-width:.045}.sym .dot{fill:#111}.sel .sym>*{stroke:#c8371e;stroke-width:.12}.sel .sym .thin{stroke-width:.06}.sel .sym .dot{fill:#c8371e}.halo{fill:none;stroke:none}.bad .halo{stroke:#d11;stroke-width:.13;stroke-dasharray:.25 .15}.hit{fill:transparent;stroke:none}.bub{fill:#fff;stroke:#111;stroke-width:.05}.sel .bub{stroke:#c8371e;stroke-width:.09}.t{font-family:'Roboto Condensed','Arial Narrow',Arial,sans-serif;fill:#111}.mute{fill:#55504a}.un{paint-order:stroke;stroke:#fff;stroke-width:.09}.pl{stroke:#111;stroke-width:.16;stroke-linecap:butt;fill:none}.tr{fill:#fff;stroke:#111;stroke-width:.06}.trl{fill:none;stroke:#111;stroke-width:.035}.phit{stroke:transparent;stroke-width:1.3;fill:none}.pipe.sel .pl,.pipe.sel .tr,.pipe.sel .trl{stroke:#c8371e}.pipe.sel .t{fill:#c8371e}.set rect{fill:none;stroke:#55504a;stroke-width:.05;stroke-dasharray:.35 .18}.set.sel rect{stroke:#c8371e;stroke-width:.1}.stg{fill:#fff;stroke:#111;stroke-width:.14}.house{fill:none;stroke:#8a847a;stroke-width:.06;stroke-dasharray:.7 .35}.cl{stroke:#55504a;stroke-width:.05;stroke-dasharray:1 .25 .2 .25;fill:none}.dim{stroke:#111;stroke-width:.035;fill:none}.mq{fill:rgba(200,55,30,.08);stroke:#c8371e;stroke-width:.06}.bd{fill:none;stroke:#111}.rack rect{fill:#fff;stroke:#111;stroke-width:.08;stroke-dasharray:none}.rack.sel rect{stroke:#c8371e;stroke-width:.12}";
 const pad2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
 
@@ -220,7 +221,7 @@ $('#app').innerHTML=`
 <div id="banner"></div>
 <div class="bar"><div class="pal" role="toolbar" aria-label="Add to the plot">${Object.keys(T).map(t=>`<button data-add="${t}" aria-pressed="false" title="Add ${T[t].n}"><svg viewBox="-1.9 -1.15 3.8 2.3" aria-hidden="true"><g class="sym" transform="rotate(${t==='bar'?0:-90})">${SYM[t]}</g></svg>${T[t].n}</button>`).join('')}<button data-a="pipe">+ Pipe</button><button data-a="set">+ Set piece</button><button data-a="rack">+ Dimmer rack</button></div>
 <div class="acts"><button data-a="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button data-a="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button><button data-a="rot" title="Rotate 45° (R)">Rotate</button><button data-a="dup" title="Duplicate (Ctrl+D)">Duplicate</button><button data-a="del" class="dan" title="Delete">Delete</button><button data-a="zout" aria-label="Zoom out">−</button><button data-a="zin" aria-label="Zoom in">+</button><button data-a="fit">Fit</button></div></div>
-<div class="work"><div><div class="views" role="group" aria-label="View"><button data-mode="plot" aria-pressed="true">Plot</button><button data-mode="split" aria-pressed="false" title="Plot and 3D side by side">Split</button><button data-mode="3d" aria-pressed="false">3D view</button></div>
+<div class="work"><div><div class="views" role="group" aria-label="View"><button data-mode="plot" aria-pressed="true">Plot</button><button data-mode="split" aria-pressed="false" title="Plot and 3D side by side">Split</button><button data-mode="3d" aria-pressed="false">3D view</button></div><label class="optchk" title="Shows the room as it looks in the church photos (screen, moving lights, lip lights, drapes, drum shield, columns). Not part of the plot; still to be decided."><input type="checkbox" id="opt-photo"> Photo option (TBD)</label>
 <div class="bar3" id="bar3" hidden><button data-v3="house">House</button><button data-v3="booth">Back of house</button><button data-v3="sr">Stage right</button><button data-v3="sl">Stage left</button><button data-v3="top">Overhead</button><button data-v3="pulpit">From the stage</button><label class="chk"><input type="checkbox" id="o3-beams" checked>Beams</label><label class="chk"><input type="checkbox" id="o3-chairs" checked>Chairs</label><label class="chk"><input type="checkbox" id="o3-labels" checked>Labels</label><label class="chk">Haze <input type="range" id="o3-haze" min="0" max="2" step="0.1" value="1"></label><button data-v3="snap">3D · PNG</button></div>
 <div class="sheet"><svg id="plot" role="img" aria-label="Lighting plot, plan view"></svg><div class="tip" id="tip" hidden></div><div id="v3wrap" hidden><canvas id="v3" tabindex="0" aria-label="3D view of the stage and lighting rig"></canvas><div class="v3msg" id="v3msg" hidden></div><div class="tip3">Drag to look around · right-drag or Shift-drag to slide · scroll to zoom · W A S D or arrows to walk, Q / E down and up · click a light to select it</div></div></div>
 <p class="help" id="help2">Drag to move · fixtures snap onto pipes · Shift-click to pick several · drag empty space to box-select (mouse) or pan (touch) · Alt-drag pans · scroll wheel zooms where the mouse is (pinch on touch) · arrows nudge · R rotates · Delete removes. Audience is at the bottom; SL is on the right.</p></div>
@@ -261,6 +262,7 @@ function drawPlot(print,mq){
   // stage
   s+=`<rect class="stg" x="${-h}" y="${-d}" width="${w}" height="${d+e}"/><path class="cl" d="M0 ${e+2+house}V${-d-1.3}"/>`+(e>0?`<path class="dim" stroke-dasharray=".5 .25" d="M${-h} 0H${h}"/>`+tx(-h/2,e/2+.25,.55,'STAGE EXTENSION · '+fi(w)+' × '+fi(e),'t mute',' text-anchor="middle"'):'')+tx(.25,-d-.5,.6,'C/L','t mute');
   s+=tx(-h,e+.95,.55,'STAGE RIGHT','t mute',' font-weight="700"')+tx(h,e+.95,.55,'STAGE LEFT','t mute',' font-weight="700" text-anchor="end"')+tx(0,e+.95,.5,'DOWNSTAGE EDGE','t mute',' text-anchor="middle"');
+  for(const q of stairsGeo()){const x0=q.x-q.run/2,y0=-q.y-q.wid/2;let z='';for(let k=1;k<q.n;k++)z+=`M${r3(x0+q.run*k/q.n)} ${r3(y0)}V${r3(y0+q.wid)}`;s+=`<g class="stairs"><rect class="stg" x="${r3(x0)}" y="${r3(y0)}" width="${q.run}" height="${r3(q.wid)}"/><path class="dim" d="${z}M${r3(q.sd>0?x0+.4:x0+q.run-.4)} ${r3(-q.y)}H${r3(q.sd>0?x0+q.run-.5:x0+.5)}"/>${tx(q.x,y0-.25,.42,'STAIRS','t mute',' text-anchor="middle"')}</g>`}
   // dimensions
   const dy=-d-2.6;s+=`<path class="dim" d="M${-h} ${-d-.3}V${dy-.5}M${h} ${-d-.3}V${dy-.5}M${-h} ${dy}H${h}M${-h-.25} ${dy+.25}L${-h+.25} ${dy-.25}M${h-.25} ${dy+.25}L${h+.25} ${dy-.25}"/>`+tx(0,dy-.25,.6,fi(w)+' STAGE WIDTH','t',' text-anchor="middle"');
   const dx=-h-1.2;s+=`<path class="dim" d="M${-h-.3} 0H${dx-.5}M${-h-.3} ${-d}H${dx-.5}M${dx} ${e}V${-d}M${dx-.25} .25L${dx+.25} -.25M${dx-.25} ${-d+.25}L${dx+.25} ${-d-.25}${e>0?`M${-h-.3} ${e}H${dx-.5}M${dx-.25} ${e+.25}L${dx+.25} ${e-.25}`:''}"/>`+tx(dx-.25,-d/2,.6,fi(d)+' DEPTH','t',` text-anchor="middle" transform="rotate(-90 ${r3(dx-.25)} ${r3(-d/2)})"`)+(e>=3?tx(dx-.25,e/2,.5,fi(e)+' EXT','t',` text-anchor="middle" transform="rotate(-90 ${r3(dx-.25)} ${r3(e/2)})"`):'');
@@ -287,6 +289,7 @@ function drawPlot(print,mq){
     if(L.col&&f.color){s+=tx(ux*k,uy*k+.13,.36,f.color,'t mute',' text-anchor="middle"');k+=.5}
     if(L.addr&&f.a>0)s+=tx(ux*k,uy*k+.13,.34,f.u+'/'+f.a,'t mute',' text-anchor="middle"');
     s+='</g>'}
+  s+=drawPhoto(print?null:Fr);
   // sheet border and title strip
   const X0=Fr.x0+.5,Y0=Fr.y0+.5,X1=Fr.x1-.5,Y1=Fr.y1-.5,T0=Fr.tx,TW=X1-T0,st=D.sheet;
   s+=`<rect class="bd" stroke-width=".14" x="${r3(X0)}" y="${r3(Y0)}" width="${r3(X1-X0)}" height="${r3(Y1-Y0)}"/><path class="bd" stroke-width=".1" d="M${r3(T0)} ${r3(Y0)}V${r3(Y1)}"/>`;
@@ -311,7 +314,7 @@ function drawPlot(print,mq){
   if(mq)s+=`<rect class="mq" x="${r3(Math.min(mq.a.x,mq.b.x))}" y="${r3(Math.min(mq.a.y,mq.b.y))}" width="${r3(Math.abs(mq.a.x-mq.b.x))}" height="${r3(Math.abs(mq.a.y-mq.b.y))}"/>`;
   return s;
 }
-function renderPlot(mq){svg.innerHTML=drawPlot(false,mq);svg.classList.toggle('adding',!!addMode);if(mode!=='plot')sched3()}
+function renderPlot(mq){svg.innerHTML=drawPlot(false,mq);svg.classList.toggle('adding',!!addMode);if(mode!=='plot')sched3();const oc=$('#opt-photo');if(oc){oc.checked=photoOn();oc.disabled=RO}}
 
 /* ---------- panel ---------- */
 const inp=(lab,f,v,s='it',type='text',x='')=>`<label class="fld"><span>${lab}</span><input id="${s}-${f}" data-s="${s}" data-f="${f}" type="${type}" value="${esc(v??'')}" ${type==='number'?'inputmode="decimal" ':''}${x}></label>`;
@@ -615,6 +618,8 @@ function build3(){if(!T3)return;clear3();sync();
     if(/keys|keyboard|piano/i.test(lab)){const b=base,blk=M(0x18181b,{roughness:.5});box(4.4,.22,1.3,blk,x,b+3,z);box(4.2,.04,.5,M(0xf2f2ee),x,b+3.13,z+.32);[-1.6,1.6].forEach(dx=>{const l=box(.08,3,.08,M(0x9aa0a8,{metalness:.7}),x+dx,b+1.5,z);l.rotation.z=dx>0?.35:-.35})}
     if(o3.labels&&(hh>0||/drum|key|guitar|vocal|pulpit/i.test(lab))){const l=sprite3(lab.toUpperCase(),.6);l.position.set(x,base+(hh||0)+(/drum/i.test(lab)?5:/key/i.test(lab)?4.3:1.3),z);root.add(l)}
   }
+  for(const q of stairsGeo())for(let k=0;k<q.n;k++){const hh=sh*(q.n-k)/(q.n+1),dx=q.run/q.n;box(dx,hh,q.wid,M(0x34302c),q.sd*(h2+dx*(k+.5)),hh/2,-q.y)}
+  photo3(V,root,M,add,box,{w,d,e,sh,hw});
   // pipes
   for(const p of pipes()){const a=Math.min(p.x1,p.x2),b=Math.max(p.x1,p.x2),len=Math.max(.5,b-a),y=+p.trim||16,z=-p.y,sl=sel.has(p.id);
     if(p.style==='truss')add(new V.BoxGeometry(len,1,1,Math.max(1,Math.round(len)),1,1),new V.MeshBasicMaterial({color:sl?0xff6b4e:0x9aa0a8,wireframe:true}),(a+b)/2,y,z);
@@ -652,6 +657,46 @@ $('#bar3').addEventListener('click',e=>{const b=e.target.closest('[data-v3]');if
 ['beams','chairs','labels'].forEach(k=>$('#o3-'+k).addEventListener('change',e=>{o3[k]=e.target.checked;sched3()}));
 $('#o3-haze').addEventListener('input',e=>{o3.haze=+e.target.value;sched3()});
 
+/* ---------- photo option (TBD): the room as seen in church photos, drawn over the plot, never part of it ---------- */
+const PHC='#7b4fc9';
+function photoGeo(){const {w,d,hw}=D.stage,e=D.stage.ext||0,h=w/2,sw=Math.min(18,Math.max(10,w*.45));
+  const drum=D.items.find(i=>i.k==='set'&&/drum/i.test(String(i.label||'')));
+  const cx=-(hw/2-8),sp=(n,a,b)=>Array.from({length:n},(_,i)=>n<2?(a+b)/2:a+(b-a)*i/(n-1));
+  return {screen:{x:0,y:r3(d*.6),w:sw,bot:(D.stage.sh??3)+8,ht:sw*9/16},
+    side:[{x:-(h-5),y:d-1.6,w:5},{x:h-5,y:d-1.6,w:5}],
+    cols:[{x:cx,y:-(e+9),r:1.3},{x:cx,y:-(e+21),r:1.3}],
+    drape:{y:d-.3,leg:2},
+    shield:drum?{x:drum.x,y:drum.y,r:Math.max(3,(drum.w||6)/2+.6)}:null,
+    mpipe:{name:'MOVER PIPE (PHOTOS)',y:1.6,x1:-(h-4),x2:h-4,trim:18},
+    hpipe:{name:'HOUSE FRONT (PHOTOS)',y:-(e+12),x1:-8,x2:8,trim:20},
+    movers:sp(6,-(h-6),h-6).map(x=>({t:'spot',x,y:1.6,rot:0})),
+    front:sp(5,-6,6).map(x=>({t:'par',x,y:-(e+12),rot:180})),
+    lip:sp(8,-(h-3),h-3).map(x=>({t:'par',x,y:-e+.6,rot:180}))}}
+function stairsGeo(){const {w}=D.stage,e=D.stage.ext||0,h=w/2,run=3,wid=Math.min(4,Math.max(3,e-1)),y=e>0?-e/2:1.5;return [-1,1].map(sd=>({sd,x:sd*(h+run/2),y,run,wid,n:3}))}
+function photoOn(){return !!(D.opt&&D.opt.photo)}
+function drawPhoto(Fr){if(!photoOn())return '';const G=photoGeo(),{w,d}=D.stage,h=w/2,st=` stroke="${PHC}" fill="none" stroke-width=".09" stroke-dasharray=".45 .25"`,lab=(x,y,sz,t,a='middle')=>`<text x="${r3(x)}" y="${r3(y)}" font-size="${sz}" fill="${PHC}" text-anchor="${a}" font-weight="700" font-family="Roboto Condensed,Arial Narrow,sans-serif">${esc(t)}</text>`;
+  let s='<g class="photo-opt" pointer-events="none">';
+  s+=`<path${st} d="M${-h} ${r3(-G.drape.y)}H${h}M${r3(-h+.3)} ${r3(-G.drape.y)}V${r3(-G.drape.leg)}M${r3(h-.3)} ${r3(-G.drape.y)}V${r3(-G.drape.leg)}"/>`+lab(0,-G.drape.y-.35,.5,'BLACK DRAPE (PHOTOS)');
+  const S=G.screen;s+=`<path stroke="${PHC}" stroke-width=".32" stroke-dasharray=".7 .3" d="M${r3(S.x-S.w/2)} ${r3(-S.y)}H${r3(S.x+S.w/2)}"/>`+lab(S.x,-S.y-.45,.55,'PROJECTION SCREEN · FLOWN (PHOTOS)');
+  for(const q of G.side)s+=`<path stroke="${PHC}" stroke-width=".22" stroke-dasharray=".5 .25" d="M${r3(q.x-q.w/2)} ${r3(-q.y)}H${r3(q.x+q.w/2)}"/>`+lab(q.x,-q.y+.8,.42,'SCREEN · WORSHIP NIGHT');
+  for(const c of G.cols)s+=`<circle${st} cx="${r3(c.x)}" cy="${r3(-c.y)}" r="${c.r}"/>`+lab(c.x,-c.y+c.r+.7,.45,'COLUMN (APPROX.)');
+  if(G.shield){const q=G.shield;s+=`<path stroke="${PHC}" fill="none" stroke-width=".14" d="M${r3(q.x-q.r)} ${r3(-q.y)}A${q.r} ${q.r} 0 0 0 ${r3(q.x+q.r)} ${r3(-q.y)}"/>`+lab(q.x,-q.y+q.r+.55,.42,'DRUM SHIELD')}
+  for(const P of [G.mpipe,G.hpipe])s+=`<path stroke="${PHC}" stroke-width=".1" d="M${r3(P.x1)} ${r3(-P.y)}H${r3(P.x2)}"/>`+lab(P.x2+.6,-P.y+.18,.5,P.name+' +'+fi(P.trim),'start');
+  for(const f of [...G.movers,...G.front,...G.lip])s+=`<g transform="translate(${r3(f.x)} ${r3(-f.y)})" opacity=".7"><g class="sym" transform="rotate(${f.rot})">${SYM[f.t]}</g></g>`;
+  s+=lab(0,-G.lip[0].y+1.05,.42,'LIP LIGHTS ×'+G.lip.length+' (PHOTOS)');
+  if(Fr)s+=lab(Fr.x0+1.2,Fr.y0+1.6,.7,'PHOTO OPTION SHOWN · TBD · purple dashed items come from church photos and are not part of this plot','start');
+  return s+'</g>'}
+function photo3(V,root,M,add,box,g){if(!photoOn())return;const G=photoGeo(),{w,d,e,sh,hw}=g,h=w/2,pm=M(0x7b4fc9,{emissive:0x2a1450});
+  const S=G.screen;box(S.w,S.ht,.15,M(0xdfe3ea,{emissive:0x2e3340}),S.x,S.bot+S.ht/2,-S.y);box(S.w+.4,.25,.3,pm,S.x,S.bot-.1,-S.y);
+  for(const q of G.side)box(q.w,q.w*9/16,.2,M(0x1d2f66,{emissive:0x14244f}),q.x,sh+7,-q.y);
+  for(const c of G.cols)add(new V.CylinderGeometry(c.r,c.r,24,24),M(0x3a3a40),c.x,12,-c.y);
+  box(w,22,.2,M(0x09090b),0,sh+11,-G.drape.y);[-1,1].forEach(sd=>box(.2,22,G.drape.y-G.drape.leg,M(0x09090b),sd*(h-.3),sh+11,-(G.drape.y+G.drape.leg)/2));
+  if(G.shield){const q=G.shield;add(new V.CylinderGeometry(q.r,q.r,5,28,1,true,-Math.PI/2,Math.PI),new V.MeshStandardMaterial({color:0xbfe1ff,transparent:true,opacity:.18,side:V.DoubleSide,roughness:.1,metalness:.1,depthWrite:false}),q.x,sh+2.5,-q.y)}
+  for(const P of [G.mpipe,G.hpipe]){const m=add(new V.CylinderGeometry(.08,.08,Math.abs(P.x2-P.x1),10),pm,(P.x1+P.x2)/2,P.trim,-P.y);m.rotation.z=Math.PI/2}
+  G.movers.forEach(f=>{box(.9,1.1,.9,pm,f.x,G.mpipe.trim-.9,-f.y);const c=new V.ConeGeometry(2.2,G.mpipe.trim-sh,20,1,true);c.translate(0,-(G.mpipe.trim-sh)/2,0);const m=add(c,new V.MeshBasicMaterial({color:0xb79cff,transparent:true,opacity:o3.beams?.035+.03*o3.haze:0,blending:V.AdditiveBlending,depthWrite:false,side:V.DoubleSide}),f.x,G.mpipe.trim-1.4,-f.y);m.rotation.x=-.25});
+  G.front.forEach(f=>box(.6,.6,.8,pm,f.x,G.hpipe.trim-.6,-f.y));
+  G.lip.forEach(f=>box(.6,.4,.5,pm,f.x,sh+.25,-f.y));
+  if(o3.labels){const l=sprite3('PHOTO OPTION · TBD',.9);l.position.set(0,S.bot+S.ht+1.4,-S.y);root.add(l)}}
 /* ---------- guide + tour ---------- */
 const GUIDE=`<div class="gbox" role="dialog" aria-modal="true" aria-labelledby="g-h"><div class="gtop"><div><h2 id="g-h">How to use this plot</h2><p style="color:var(--mute)">Fresh Start Church lighting plot · Kings Lighting Design</p></div><button id="g-x" aria-label="Close">✕</button></div>
 <h3>How to run it</h3><ol>
@@ -666,7 +711,7 @@ const GUIDE=`<div class="gbox" role="dialog" aria-modal="true" aria-labelledby="
 <li><b>Several at once:</b> Shift-click lights or drag a box around them, then number channels, patch addresses or patch them to the dimmer rack together.</li>
 <li><b>Pipes, set pieces and the rack:</b> click one to rename it, change its trim height or size. Click empty space to edit the title block and room sizes (stage width, depth, extension, seating).</li>
 <li><b>3D view:</b> press <b>3D view</b>, or <b>Split</b> to see the plot and the 3D view side by side (pick a light in either one and it’s picked in both). Drag to look around, right-drag or Shift-drag to slide, scroll to zoom, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk and <kbd>Q</kbd>/<kbd>E</kbd> to go down/up. Click a light to select it.</li>
-<li><b>Paperwork:</b> the instrument schedule and counts sit under the plot. Export the plot as SVG or PNG, or the schedule as a CSV for Excel or Google Sheets.</li></ol>
+<li><b>Photo option (TBD):</b> tick <b>Photo option (TBD)</b> to lay the room from the church photos over the plot in dashed purple (projection screen, moving-light pipe, lip lights, drapes, drum shield, columns). It’s a what-if layer: it doesn’t change your lights, patch or schedule, and unticking it hides it again.</li><li><b>Paperwork:</b> the instrument schedule and counts sit under the plot. Export the plot as SVG or PNG, or the schedule as a CSV for Excel or Google Sheets.</li></ol>
 <h3>Shortcuts</h3><ul><li><kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redo · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · <kbd>Delete</kbd> remove · <kbd>Ctrl</kbd>+<kbd>A</kbd> select all · <kbd>Esc</kbd> deselect</li><li>Scroll wheel zooms at the mouse · Shift+scroll moves sideways · <b>Fit</b> shows the whole sheet</li></ul>
 <div class="gact"><button class="pri" id="g-tour">Take the guided tour</button><button id="g-close">Close</button></div></div>`;
 function openGuide(){closeTour();let g=$('#guide');if(!g){g=document.createElement('div');g.id='guide';g.className='guide';document.body.appendChild(g);
@@ -696,6 +741,7 @@ function showTour(){const st=TOUR[tourI];document.querySelectorAll('.tour-hi').f
   c.querySelector('.go').focus({preventScroll:true});
   function done(){closeTour();try{localStorage.setItem('fsc-plot-tour','1')}catch(e){}}}
 $('#howto').addEventListener('click',openGuide);
+$('#opt-photo').addEventListener('change',e=>{D.opt=Object.assign({},D.opt||{},{photo:e.target.checked});commit();renderPlot()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#guide')&&!$('#guide').hidden){closeGuide();e.stopImmediatePropagation()}else if(tourI>=0){closeTour();e.stopImmediatePropagation()}},true);
 function firstRun(){let seen=null;try{seen=localStorage.getItem('fsc-plot-tour')}catch(e){seen='1'}if(!seen){try{localStorage.setItem('fsc-plot-tour','1')}catch(e){}setTimeout(openGuide,600)}}
 
