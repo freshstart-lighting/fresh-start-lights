@@ -620,7 +620,6 @@ function build3(){if(!T3)return;clear3();sync();
     if(o3.labels&&(hh>0||/drum|key|guitar|vocal|pulpit/i.test(lab))){const l=sprite3(lab.toUpperCase(),.6);l.position.set(x,base+(hh||0)+(/drum/i.test(lab)?5:/key/i.test(lab)?4.3:1.3),z);root.add(l)}
   }
   for(const q of stairsGeo())for(let k=0;k<q.n;k++){const hh=sh*(q.n-k)/(q.n+1),dx=q.run/q.n;box(dx,hh,q.wid,M(0x34302c),q.sd*(h2+dx*(k+.5)),hh/2,-q.y)}
-  {const S=screenGeo();box(S.w,S.ht,.15,M(0xdfe3ea,{emissive:0x2e3340}),S.x,S.bot+S.ht/2,-S.y);box(S.w+.4,.25,.3,M(0x15161a),S.x,S.bot-.1,-S.y);box(S.w+.4,.25,.3,M(0x15161a),S.x,S.bot+S.ht+.1,-S.y);if(o3.labels){const l=sprite3('PROJECTION SCREEN',.7);l.position.set(S.x,S.bot+S.ht+1,-S.y);root.add(l)}}
   photo3(V,root,M,add,box,{w,d,e,sh,hw});
   // pipes
   for(const p of pipes()){const a=Math.min(p.x1,p.x2),b=Math.max(p.x1,p.x2),len=Math.max(.5,b-a),y=+p.trim||16,z=-p.y,sl=sel.has(p.id);
