@@ -705,7 +705,7 @@ function photo3(V,root,M,add,box,g){if(!photoOn())return;const G=photoGeo(),{w,d
   G.lip.forEach(f=>box(.6,.4,.5,pm,f.x,sh+.25,-f.y));
   if(o3.labels){const l=sprite3('PHOTO OPTION · TBD',.9);l.position.set(0,G.mpipe.trim+1.6,-G.mpipe.y);root.add(l)}}
 /* ---------- guide + tour ---------- */
-const GUIDE=`<div class="gbox" role="dialog" aria-modal="true" aria-labelledby="g-h"><div class="gtop"><div><h2 id="g-h">How to use this plot</h2><p style="color:var(--mute)">Fresh Start Church lighting plot · Kings Lighting Design</p></div><button id="g-x" aria-label="Close">✕</button></div>
+const GUIDE=`<div class="gbox" role="dialog" aria-modal="true" aria-labelledby="g-h"><div class="gtop"><div><h2 id="g-h">How to use this plot</h2><p style="color:var(--mute)">Fresh Start Church lighting plot</p></div><button id="g-x" aria-label="Close">✕</button></div>
 <h3>How to run it</h3><ol>
 <li><b>In Claude:</b> open the plot from your Claude sidebar (it’s pinned). Changes are kept in your browser as you work; press <b>Save plot</b> so the saved copy updates for anyone you share the link with.</li>
 <li><b>As a file:</b> press <b>Plot file · HTML</b> under Export (when you work from a file, the top button says <b>Download plot file</b>). You get one <code>.html</code> file. Double-click it and it opens in Chrome, Edge, Safari or Firefox. No install and no account needed.</li>
@@ -767,7 +767,7 @@ function cErr(e){const c=(e&&e.code)||'';return {
   'auth/email-already-in-use':'There is already an account with that email. Sign in instead, or use “Forgot password”.',
   'auth/invalid-credential':'That email and password do not match.','auth/invalid-login-credentials':'That email and password do not match.','auth/wrong-password':'That email and password do not match.','auth/user-not-found':'That email and password do not match.',
   'auth/configuration-not-found':'Sign-in isn’t switched on for this plot’s Firebase yet. In the Firebase console: Authentication → Get started → Email/Password → Enable.','auth/operation-not-allowed':'Email and password sign-in is switched off for this plot’s Firebase. In the Firebase console: Authentication → Sign-in method → Email/Password → Enable.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':BLOCKED,
-  'permission-denied':'Your account isn’t on this plot’s editor list yet. Ask Kings Lighting Design to add '+((C.user&&C.user.email)||'your email')+'.',
+  'permission-denied':'Your account isn’t on this plot’s editor list yet. Ask the plot owner to add '+((C.user&&C.user.email)||'your email')+'.',
   'unavailable':'Cloud sync could not reach the server. It keeps trying while this page is open.'}[c]||('Something went wrong ('+(c||(e&&e.message)||'unknown')+').')}
 function cloudEnsure(){if(C.ready)return C.ready;
   C.ready=(async()=>{if(!window.firebase){await loadJS(FBSDK+'firebase-app-compat.js');await Promise.all([loadJS(FBSDK+'firebase-auth-compat.js'),loadJS(FBSDK+'firebase-firestore-compat.js')])}
@@ -828,7 +828,7 @@ function drawCloud(){const g=$('#cloud .gbox'),u=C.user;let h=`<div class="gtop"
         <div class="cform" style="grid-template-columns:1fr auto;align-items:end"><label>Add someone by email<input id="c-add" type="email" placeholder="name@example.com"></label><button data-c="add">Add</button></div>
         <p class="cmeta">They open the plot, press Cloud, sign in with that email (or create an account) and confirm it. Admins can always open it.</p>`}}
     else if(C.missing&&C.admin)h+=`<p class="cmsg">This plot isn’t in the cloud yet.</p><div class="gact"><button class="pri" data-c="create"${C.busy?' disabled':''}>Put this plot in the cloud</button></div>`;
-    else if(C.missing)h+=`<p class="cmsg">This plot hasn’t been put in the cloud yet. Ask Kings Lighting Design to set it up.</p>`;
+    else if(C.missing)h+=`<p class="cmsg">This plot hasn’t been put in the cloud yet. Ask the plot owner to set it up.</p>`;
     else if(!C.bad)h+=`<p class="cmsg">Connecting…</p>`;
     h+=`<div class="gact"><button data-c="out">Sign out</button></div>`}
   if(C.msg)h+=`<p class="cmsg${C.bad?' bad':''}" role="status">${esc(C.msg)}</p>`;
