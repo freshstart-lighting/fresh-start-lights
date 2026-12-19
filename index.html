@@ -167,15 +167,23 @@ function seed(){
   sym([15.5],x=>F('blind',x,15,'Audience blinder'));
   sym([2.5,7.5,12.5],x=>F('bar',x,17.3,'Wall wash · uplight','',180));
   F('haze',0,16.6,'Haze');
-  S('Drums',-11,11,7,6);S('Keys',11,10,5,3);S('Guitar · in-ears',6.5,10,3,3);S('Guitar',1.5,9,3,3);S('Guitar',-3.5,9,3,3);
-  [-9,-3,3,9].forEach((x,i)=>S('Vocal '+(i+1),x,-2.5,3,3));S('Pulpit',0,2,2.5,2,3.5);
+  S('Drums',11,11,7,6);S('Keys',-11,10,5,3);S('Guitar · in-ears',-6.5,10,3,3);S('Guitar',1.5,9,3,3);S('Guitar',-3.5,9,3,3);
+  [-9,-3,3,9].forEach((x,i)=>S('Vocal '+(i+1),x,-2.5,3,3));
   it.push({k:'rack',id:nid(),name:'Dimmer rack',n:48,kw:2.4,u:1,a:1,x:-24.5,y:5.5,w:2.5,dp:2});
-  const d={v:2,rev:0,sheet:{venue:'Fresh Start Church',place:'Egg Harbor Township, NJ',show:'Weekend services',seats:'0–800 chairs (flexible)',designer:'Kings Lighting Design',drawn:'',date:today(),revision:'A',sheetno:'LX-1',notes:'Stage is 36 ft wide with a full-width 6 ft stage extension in front (depth is a placeholder). Drums SR, keys SL, in-ear guitar beside the keys, two guitars center, singers on the extension. Sanctuary seats 0–800 on flexible chairs. Source Fours run on the 48-way dimmer rack (1/1–48); LED fixtures start at 1/49. Stage depth, house size, trims and bar positions are placeholders: verify in the room.'},stage:{w:36,d:18,ext:6,sh:3,house:44,hw:64},labels:{ch:true,unit:true,col:true,addr:false,grid:false},items:it};
+  const d={v:3,rev:0,sheet:{venue:'Fresh Start Church',place:'Egg Harbor Township, NJ',show:'Weekend services',seats:'0–800 chairs (flexible)',designer:'Kings Lighting Design',drawn:'',date:today(),revision:'A',sheetno:'LX-1',notes:'Stage is 36 ft wide with a full-width 6 ft stage extension in front (depth is a placeholder). Drums SL, keys SR, in-ear guitar beside the keys, two guitars center, singers on the extension. Sanctuary seats 0–800 on flexible chairs. Source Fours run on the 48-way dimmer rack (1/1–48); LED fixtures start at 1/49. Stage depth, house size, trims and bar positions are placeholders: verify in the room.'},stage:{w:36,d:18,ext:6,sh:3,house:44,hw:64},labels:{ch:true,unit:true,col:true,addr:false,grid:false},items:it};
   D=d;renumber(fxs(),1);dimPatch(fxs().filter(f=>T[f.t].conv),1);const R=racks()[0];patch(fxs().filter(f=>!T[f.t].conv).sort((a,b)=>a.ch-b.ch),R.u,R.a+R.n);
   return d;
 }
 let D=null;
-try{D=JSON.parse($('#plot-data').textContent)}catch(e){D=null}
+// v3: drums and keys swap sides (the in-ear guitar stays beside the keys), and the pulpit comes off the default plot.
+function migrate(d){if(!d||!Array.isArray(d.items)||(+d.v||0)>=3)return d;
+  const sets=d.items.filter(i=>i&&i.k==='set'),L=i=>String(i.label||''),dr=sets.find(i=>/drum/i.test(L(i))),ky=sets.find(i=>/^keys|keyboard/i.test(L(i)));
+  if(dr&&ky){const a=dr.x;dr.x=ky.x;ky.x=a}
+  sets.filter(i=>/in-?ears?/i.test(L(i))).forEach(i=>{i.x=-i.x});
+  d.items=d.items.filter(i=>!(i&&i.k==='set'&&/pulpit/i.test(L(i))));
+  if(d.sheet&&typeof d.sheet.notes==='string')d.sheet.notes=d.sheet.notes.replace('Drums SR, keys SL','Drums SL, keys SR');
+  d.v=3;return d}
+try{D=migrate(JSON.parse($('#plot-data').textContent))}catch(e){D=null}
 if(!D||!Array.isArray(D.items))seed();
 else for(const it of D.items){const n=+String(it.id).slice(1);if(n>nId)nId=n}
 D.labels=Object.assign({ch:true,unit:true,col:true,addr:false,grid:false},D.labels||{});D.stage.hw=D.stage.hw||D.stage.w+8;D.sheet.sheetno=D.sheet.sheetno??'LX-1';D.sheet.seats=D.sheet.seats??'';D.stage.ext=D.stage.ext??0;D.stage.sh=D.stage.sh??3;
@@ -219,7 +227,7 @@ $('#app').innerHTML=`
 <header><div><h1 id="h1"></h1><p class="sub" id="sub"></p></div>
 <div class="savebox"><span id="stat" aria-live="polite"></span><button id="howto" class="howbtn">How to use</button><button id="cloudbtn" class="cloudbtn" data-s="off"><i></i><span>Cloud</span></button><button id="save" class="pri">Save plot</button></div></header>
 <div id="banner"></div>
-<div class="bar"><div class="pal" role="toolbar" aria-label="Add to the plot">${Object.keys(T).map(t=>`<button data-add="${t}" aria-pressed="false" title="Add ${T[t].n}"><svg viewBox="-1.9 -1.15 3.8 2.3" aria-hidden="true"><g class="sym" transform="rotate(${t==='bar'?0:-90})">${SYM[t]}</g></svg>${T[t].n}</button>`).join('')}<button data-a="pipe">+ Pipe</button><button data-a="set">+ Set piece</button><button data-a="rack">+ Dimmer rack</button></div>
+<div class="bar"><div class="pal" role="toolbar" aria-label="Add to the plot">${Object.keys(T).map(t=>`<button data-add="${t}" aria-pressed="false" title="Add ${T[t].n}"><svg viewBox="-1.9 -1.15 3.8 2.3" aria-hidden="true"><g class="sym" transform="rotate(${t==='bar'?0:-90})">${SYM[t]}</g></svg>${T[t].n}</button>`).join('')}<button data-a="pipe">+ Pipe</button><button data-a="set">+ Set piece</button><button data-a="pulpit">+ Pulpit</button><button data-a="rack">+ Dimmer rack</button></div>
 <div class="acts"><button data-a="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button data-a="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button><button data-a="rot" title="Rotate 45° (R)">Rotate</button><button data-a="dup" title="Duplicate (Ctrl+D)">Duplicate</button><button data-a="del" class="dan" title="Delete">Delete</button><button data-a="zout" aria-label="Zoom out">−</button><button data-a="zin" aria-label="Zoom in">+</button><button data-a="fit">Fit</button></div></div>
 <div class="work"><div><div class="views" role="group" aria-label="View" hidden><button data-mode="plot" aria-pressed="true">Plot</button><button data-mode="split" aria-pressed="false" title="Plot and 3D side by side">Split</button><button data-mode="3d" aria-pressed="false">3D view</button></div><label class="optchk" title="Shows the room as it looks in the church photos (side screens, moving lights, lip lights, drapes, drum shield, columns). Not part of the plot; still to be decided."><input type="checkbox" id="opt-photo"> Photo option (TBD)</label>
 <div class="bar3" id="bar3" hidden><button data-v3="house">House</button><button data-v3="booth">Back of house</button><button data-v3="sr">Stage right</button><button data-v3="sl">Stage left</button><button data-v3="top">Overhead</button><button data-v3="pulpit">From the stage</button><label class="chk"><input type="checkbox" id="o3-beams" checked>Beams</label><label class="chk"><input type="checkbox" id="o3-chairs" checked>Chairs</label><label class="chk"><input type="checkbox" id="o3-labels" checked>Labels</label><label class="chk">Haze <input type="range" id="o3-haze" min="0" max="2" step="0.1" value="1"></label><button data-v3="snap">3D · PNG</button></div>
@@ -262,7 +270,6 @@ function drawPlot(print,mq){
   // stage
   s+=`<rect class="stg" x="${-h}" y="${-d}" width="${w}" height="${d+e}"/><path class="cl" d="M0 ${e+2+house}V${-d-1.3}"/>`+(e>0?`<path class="dim" stroke-dasharray=".5 .25" d="M${-h} 0H${h}"/>`+tx(-h/2,e/2+.25,.55,'STAGE EXTENSION · '+fi(w)+' × '+fi(e),'t mute',' text-anchor="middle"'):'')+tx(.25,-d-.5,.6,'C/L','t mute');
   s+=tx(-h,e+.95,.55,'STAGE RIGHT','t mute',' font-weight="700"')+tx(h,e+.95,.55,'STAGE LEFT','t mute',' font-weight="700" text-anchor="end"')+tx(0,e+.95,.5,'DOWNSTAGE EDGE','t mute',' text-anchor="middle"');
-  {const S=screenGeo(),a=S.x-S.w/2,b=S.x+S.w/2,y=-S.y;s+=`<g class="screen"><path stroke="#111" stroke-width=".34" d="M${r3(a)} ${r3(y)}H${r3(b)}"/>${tx(S.x,y-.5,.5,'PROJECTION SCREEN · FLOWN','t',' text-anchor="end" font-weight="700"')}${tx(S.x+.4,y-.5,.42,fi(S.w)+' W × '+fi(S.ht)+' H · BOTTOM +'+fi(S.bot),'t mute',' text-anchor="start"')}</g>`}
   for(const q of stairsGeo()){const x0=q.x-q.run/2,y0=-q.y-q.wid/2;let z='';for(let k=1;k<q.n;k++)z+=`M${r3(x0+q.run*k/q.n)} ${r3(y0)}V${r3(y0+q.wid)}`;s+=`<g class="stairs"><rect class="stg" x="${r3(x0)}" y="${r3(y0)}" width="${q.run}" height="${r3(q.wid)}"/><path class="dim" d="${z}M${r3(q.sd>0?x0+.4:x0+q.run-.4)} ${r3(-q.y)}H${r3(q.sd>0?x0+q.run-.5:x0+.5)}"/>${tx(q.x,y0-.25,.42,'STAIRS','t mute',' text-anchor="middle"')}</g>`}
   // dimensions
   const dy=-d-2.6;s+=`<path class="dim" d="M${-h} ${-d-.3}V${dy-.5}M${h} ${-d-.3}V${dy-.5}M${-h} ${dy}H${h}M${-h-.25} ${dy+.25}L${-h+.25} ${dy-.25}M${h-.25} ${dy+.25}L${h+.25} ${dy-.25}"/>`+tx(0,dy-.25,.6,fi(w)+' STAGE WIDTH','t',' text-anchor="middle"');
@@ -396,7 +403,7 @@ async function save(){if(SA)return saveFile();if(!A||RO||busy||!isDirty())return
 }
 (function checkDraft(){let dr=null;try{dr=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}
   if(!dr||!dr.json)return;
-  if(dr.base===D.rev&&dr.json!==savedSnap){D=JSON.parse(dr.json);lastSnap=dr.json;banner('Your unsaved changes from last time are back.','Discard them',()=>{try{localStorage.removeItem(DKEY)}catch(e){}D=JSON.parse(savedSnap);lastSnap=savedSnap;undoS=[];redoS=[];renderAll()})}
+  if(dr.base===D.rev&&dr.json!==savedSnap){D=migrate(JSON.parse(dr.json));lastSnap=JSON.stringify(D);banner('Your unsaved changes from last time are back.','Discard them',()=>{try{localStorage.removeItem(DKEY)}catch(e){}D=JSON.parse(savedSnap);lastSnap=savedSnap;undoS=[];redoS=[];renderAll()})}
   else if(dr.base==='conflict'){restoreJson=dr.json;banner('Someone saved while you were editing. This is their version.','Restore my edits instead',()=>{D=JSON.parse(restoreJson);commit();renderAll()},()=>{try{localStorage.removeItem(DKEY)}catch(e){}})}
   else{try{localStorage.removeItem(DKEY)}catch(e){}}
 })();
@@ -419,6 +426,7 @@ function act(a){
   else if(a==='rack'){const n=racks().length;const p={k:'rack',id:nid(),name:'Dimmer rack'+(n?' '+(n+1):''),n:24,kw:2.4,u:1,a:0,x:-D.stage.w/2-4,y:r3(D.stage.d-2-n*3),w:2.5,dp:2};Object.assign(p,nextAddr(24));p.n=24;D.items.push(p);sel=new Set([p.id])}
   else if(a==='dimall'){dimPatch(fxs().filter(f=>T[f.t]?.conv),1)}
   else if(a==='dimsel'){const n=Math.max(1,+$('#m-dim').value|0);dimPatch(F.filter(f=>T[f.t]?.conv),n)}
+  else if(a==='pulpit'){const p={k:'set',id:nid(),label:'Pulpit',x:0,y:2,w:2.5,dp:2,h:3.5};D.items.push(p);sel=new Set([p.id])}
   else if(a==='set'){const p={k:'set',id:nid(),label:'Position',x:0,y:r3(D.stage.d/2),w:4,dp:4,h:0};D.items.push(p);sel=new Set([p.id])}
   else if(a==='del'){if(!S.length)return;D.items=D.items.filter(i=>!sel.has(i.id));sel.clear()}
   else if(a==='rot'){if(!F.length)return;F.forEach(f=>f.rot=((+f.rot||0)+45)%360)}
@@ -781,7 +789,7 @@ function cloudReconcile(){const m=C.meta;if(!m)return;const here=cj(),rec=getRec
   if(C.conflict)return;C.conflict=true;banner('The cloud copy of this plot is different from the one on this screen.','Choose which to keep',openCloud)}
 function cloudApply(){const m=C.meta;if(!m||RO)return;let o;try{o=JSON.parse(m.data)}catch(e){return}
   undoS.push(JSON.stringify(D));if(undoS.length>150)undoS.shift();redoS=[];
-  restore(JSON.stringify(Object.assign(o,{rev:D.rev,savedAt:D.savedAt})));setRec(m.rev,m.data);C.conflict=false;
+  const old=(+o.v||0)<3;restore(JSON.stringify(Object.assign(migrate(o),{rev:D.rev,savedAt:D.savedAt})));setRec(m.rev,m.data);C.conflict=false;if(old){C.touched=true;if(C.auto)cloudSoon()}
   try{localStorage.setItem(DKEY,JSON.stringify({base:D.rev,json:JSON.stringify(D)}))}catch(e){}renderStat();renderCloud()}
 function cloudTouch(){if(!C.linked)return;C.touched=true;renderCloud();if(C.auto&&!C.conflict)cloudSoon()}
 function cloudSoon(){clearTimeout(C.timer);C.timer=setTimeout(()=>cloudPush(false),1500)}
