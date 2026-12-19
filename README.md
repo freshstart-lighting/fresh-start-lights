@@ -1,2 +1,3 @@
 # fresh-start-lights
-this is a project for a church that's needs an updated lighting a visual plot to make there experience better. 
+
+The Fresh Start Church lighting plot now lives at https://freshstart-lighting.github.io (repo: freshstart-lighting/freshstart-lighting.github.io). This page only forwards there.
